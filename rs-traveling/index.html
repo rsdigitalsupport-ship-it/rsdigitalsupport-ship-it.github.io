@@ -48,8 +48,8 @@ document.querySelectorAll('[data-pick]').forEach(btn=>btn.addEventListener('clic
 document.getElementById('swapLocations').addEventListener('click',()=>{const p=document.getElementById('pickup'),d=document.getElementById('drop');const v=p.value;p.value=d.value;d.value=v;results.style.display='none';book.disabled=true;trip=null;status.textContent='Pickup aur Drop locations swap ho gayi hain. Ab dobara calculate karein.'});
 document.getElementById('closeMap').addEventListener('click',()=>{modal.style.display='none'});
 async function openPicker(which){targetInput=which;selectedPoint=null;useMap.disabled=true;document.getElementById('mapTitle').textContent=which==='pickup'?'Choose Pickup Location':'Choose Drop Location';mapHint.textContent='Map par location click karein. Aap map ko zoom bhi kar sakte hain.';modal.style.display='flex';if(!map){map=L.map('pickMap').setView([28.4595,77.0266],10);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);map.on('click',async e=>{selectedPoint={lat:e.latlng.lat,lon:e.latlng.lng,label:e.latlng.lat.toFixed(5)+', '+e.latlng.lng.toFixed(5)};if(mapMarker)map.removeLayer(mapMarker);mapMarker=L.marker(e.latlng).addTo(map);useMap.disabled=true;mapHint.textContent='Selected point ka address dhoondh rahe hain…';try{const rr=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+e.latlng.lat+'&lon='+e.latlng.lng+'&zoom=18&addressdetails=1');if(rr.ok){const jj=await rr.json();if(jj.display_name)selectedPoint.label=jj.display_name}}catch(e){}mapHint.textContent=selectedPoint.label;useMap.disabled=false})}setTimeout(()=>map.invalidateSize(),150);const q=document.getElementById(which).value.trim();if(q){try{const p=await geo(q);map.setView([p.lat,p.lon],14)}catch(e){}}}
-useMap.addEventListener('click',()=>{if(!selectedPoint)return;document.getElementById(targetInput).value=selectedPoint.label;modal.style.display='none';results.style.display='none';book.disabled=true;trip=null;status.textContent='Location selected. Calculate KM & Fare dabayein.'});async function geo(q){
-const clean=q.trim().replace(/\s+/g,' ');
+useMap.addEventListener('click',()=>{if(!selectedPoint)return;document.getElementById(targetInput).value=selectedPoint.label;geoCache.set(selectedPoint.label.trim().replace(/\s+/g,' ').toLocaleLowerCase('en-IN'),{lat:selectedPoint.lat,lon:selectedPoint.lon,label:selectedPoint.label});modal.style.display='none';results.style.display='none';book.disabled=true;trip=null;status.textContent='Location selected. Calculate KM & Fare dabayein.'});const geoCache=new Map();async function geo(q){
+const clean=q.trim().replace(/\s+/g,' ');const cacheKey=clean.toLocaleLowerCase('en-IN');if(geoCache.has(cacheKey))return{...geoCache.get(cacheKey)};
 if(!clean)throw Error('Please enter a pickup and drop location.');
 const queries=[clean,clean+', India'];
 let lastError=null;
@@ -75,7 +75,7 @@ return n;
 candidates.sort((a,b)=>score(b)-score(a));
 const f=candidates[0],p=f.properties||{},coords=f.geometry.coordinates;
 const label=[p.name,p.street,p.district,p.city,p.state,p.country].filter((v,i,a)=>v&&a.indexOf(v)===i).join(', ')||clean;
-return{lat:+coords[1],lon:+coords[0],label};
+const result={lat:+coords[1],lon:+coords[0],label};geoCache.set(cacheKey,result);return{...result};
 }
 }catch(err){lastError=err}
 }
