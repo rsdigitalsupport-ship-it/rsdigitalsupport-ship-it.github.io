@@ -104,42 +104,44 @@ function showLocationSuggestions(which){
  document.addEventListener('click',e=>{if(!e.target.closest('#'+which+'Suggestions')&&e.target!==input)box.style.display='none'});
 });
 async function geo(q,which){
-const clean=q.trim().replace(/\\s+/g,' ');if(chosen[which])return{...chosen[which]};const cacheKey=clean.toLocaleLowerCase('en-IN');if(geoCache.has(cacheKey))return{...geoCache.get(cacheKey)};
+const clean=q.trim().replace(/\s+/g,' ');if(chosen[which])return{...chosen[which]};const cacheKey=clean.toLocaleLowerCase('en-IN');if(geoCache.has(cacheKey))return{...geoCache.get(cacheKey)};
 if(!clean)throw Error('Please enter a pickup and drop location.');
-const isPataudi=/\\b(pataudi|pataudi road|pataudi town)\\b/i.test(clean);
-const isGurugram=/\\b(gurgaon|gurugram)\\b/i.test(clean);
-const normalized=isPataudi?'Pataudi, Gurugram, Haryana, India':(isGurugram?'Gurugram, Haryana, India':clean);
-const queries=(isPataudi||isGurugram)?[normalized]:[clean,clean+', India'];
+const isPataudi=/\b(pataudi|pataudi road|pataudi town|haily mandi|hailey mandi|hailymandi|jatauli|brahmanwas|daultabad)\b/i.test(clean);
+const isGurugram=/\b(gurgaon|gurugram)\b/i.test(clean);
+const normalized=isPataudi?clean+', Pataudi tehsil, Gurugram, Haryana, India':(isGurugram?clean+', Gurugram, Haryana, India':clean);
+const queries=isPataudi?[normalized,clean+', Pataudi, Haryana, India']:isGurugram?[normalized,clean+', Haryana, India']:[clean,clean+', India'];
 let lastError=null;
 for(const query of queries){
 try{
-const bias=isPataudi?'&lat=28.32547&lon=76.77858':(isGurugram?'&lat=28.4595&lon=77.0266':'');
-const url='https://photon.komoot.io/api/?q='+encodeURIComponent(query)+'&limit=20&lang=en'+bias;
+const bias=isPataudi?'&lat=28.3352&lon=76.7561':(isGurugram?'&lat=28.4595&lon=77.0266':'');
+const url='https://photon.komoot.io/api/?q='+encodeURIComponent(query)+'&limit=30&lang=en'+bias;
 const r=await fetch(url,{headers:{'Accept':'application/json'}});
 if(!r.ok){lastError=Error('Location search service is busy. Please try again.');continue}
 const data=await r.json();
-const candidates=(data.features||[]).filter(f=>Number.isFinite(+f.geometry?.coordinates?.[0])&&Number.isFinite(+f.geometry?.coordinates?.[1])&&(!f.properties?.country||/india/i.test(f.properties.country)));
+let candidates=(data.features||[]).filter(f=>Number.isFinite(+f.geometry?.coordinates?.[0])&&Number.isFinite(+f.geometry?.coordinates?.[1])&&(!f.properties?.country||/india/i.test(f.properties.country)));
+if(isPataudi)candidates=candidates.filter(f=>{const c=f.geometry.coordinates;return +c[0]>76.45&&+c[0]<77.05&&+c[1]>28.05&&+c[1]<28.65;});
 if(candidates.length){
-const terms=normalized.toLocaleLowerCase('en-IN').split(/[\\s,]+/).filter(Boolean);
+const terms=clean.toLocaleLowerCase('en-IN').split(/[\s,]+/).filter(t=>t.length>1);
 const score=f=>{
 const p=f.properties||{};
-const label=[p.name,p.street,p.district,p.city,p.county,p.state,p.country].filter(Boolean).join(' ').toLocaleLowerCase('en-IN');
-let n=terms.reduce((s,t)=>s+(label.includes(t)?2:0),0);
-if((p.name||'').toLocaleLowerCase('en-IN')===normalized.toLocaleLowerCase('en-IN'))n+=10;
-if(/india/i.test(p.country||''))n+=3;
-if(isPataudi){if(/pataudi/i.test(label))n+=35;if(/gurgaon|gurugram/i.test(label))n+=12;if(/haryana/i.test(label))n+=12;if(/hyderabad|telangana/i.test(label))n-=100;const cc=f.geometry.coordinates,dx=+cc[0]-76.77858,dy=+cc[1]-28.32547,km=Math.sqrt(dx*dx+dy*dy)*90;n+=Math.max(0,35-km);}else if(isGurugram){if(/gurgaon|gurugram/i.test(label))n+=25;if(/haryana/i.test(label))n+=10;if(/delhi/i.test(label))n-=25;const cc=f.geometry.coordinates,dx=+cc[0]-77.0266,dy=+cc[1]-28.4595,km=Math.sqrt(dx*dx+dy*dy)*90;n+=Math.max(0,15-km/2);}
+const label=[p.name,p.street,p.suburb,p.district,p.city,p.county,p.state,p.country].filter(Boolean).join(' ').toLocaleLowerCase('en-IN');
+let n=terms.reduce((sum,t)=>sum+(label.includes(t)?5:0),0);
+if(/india/i.test(p.country||''))n+=5;
+if(isPataudi){if(/pataudi|haily|hailey|hailymandi|jatauli/i.test(label))n+=35;if(/gurgaon|gurugram/i.test(label))n+=15;if(/haryana/i.test(label))n+=15;if(/hyderabad|telangana/i.test(label))n-=100;const c=f.geometry.coordinates,dx=+c[0]-76.7561,dy=+c[1]-28.3352,km=Math.sqrt(dx*dx+dy*dy)*90;n+=Math.max(0,35-km);}
+else if(isGurugram){if(/gurgaon|gurugram/i.test(label))n+=25;if(/haryana/i.test(label))n+=10;if(/delhi/i.test(label))n-=25;}
 return n;
 };
 candidates.sort((a,b)=>score(b)-score(a));
 const f=candidates[0],p=f.properties||{},coords=f.geometry.coordinates;
-if(isGurugram&&!/gurgaon|gurugram|haryana/i.test([p.name,p.city,p.district,p.county,p.state].filter(Boolean).join(' ')))throw Error('Gurugram, Haryana ka exact result nahi mila. Kripya sector/landmark ke saath Haryana likhein ya Pick on Map use karein.');
-const label=[p.name,p.street,p.district,p.city,p.state,p.country].filter((v,i,a)=>v&&a.indexOf(v)===i).join(', ')||normalized;
+if(isPataudi&&(+coords[0]<76.45||+coords[0]>77.05||+coords[1]<28.05||+coords[1]>28.65))throw Error('Pataudi/Gurugram Haryana ka sahi map result nahi mila. Pick on Map se exact jagah chunein.');
+if(isGurugram&&!/gurgaon|gurugram|haryana/i.test([p.name,p.city,p.district,p.county,p.state].filter(Boolean).join(' ')))throw Error('Gurugram, Haryana ka exact result nahi mila. Haryana ke saath sector/landmark likhein ya Pick on Map use karein.');
+const label=[p.name,p.street,p.suburb,p.district,p.city,p.state,p.country].filter((v,i,a)=>v&&a.indexOf(v)===i).join(', ')||normalized;
 const result={lat:+coords[1],lon:+coords[0],label};geoCache.set(cacheKey,result);return{...result};
 }
 }catch(err){lastError=err}
 }
 if(lastError)throw lastError;
-throw Error('Location nahi mili. Landmark ke saath city/state likhein, jaise: IFFCO Chowk, Gurugram, Haryana ya Rewari, Haryana.');
+throw Error('Location nahi mili. Hyderabad ya doosre state ka result accept nahi kiya gaya. Pataudi, Gurugram, Haryana likhein ya Pick on Map se exact jagah chunein.');
 }form.addEventListener('submit',async e=>{e.preventDefault();status.textContent='Calculating route…';results.style.display='none';book.disabled=true;trip=null;calc.disabled=true;try{const pickupText=document.getElementById('pickup').value.trim(),dropText=document.getElementById('drop').value.trim();if(!pickupText||!dropText)throw Error('Please enter both Pickup and Drop locations.');const a=await geo(pickupText,'pickup'),b=await geo(dropText,'drop');lastResolved={pickup:{...a},drop:{...b}};const pointKey=p=>p.lat.toFixed(6)+','+p.lon.toFixed(6),ka=pointKey(a),kb=pointKey(b),forwardKey=ka+'>'+kb,reverseKey=kb+'>'+ka;let forward=routeCache.get(forwardKey),reverse=routeCache.get(reverseKey);const getHeiGITRoute=async(from,to)=>{const response=await fetch('https://rs-traveling-distance.rsdigitalsupport.workers.dev/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({coordinates:[[from.lon,from.lat],[to.lon,to.lat]]})});let data={};try{data=await response.json()}catch(e){}if(!response.ok)throw Error(data.details||data.error||'HeiGIT route service unavailable. Please try again.');if(!Number.isFinite(data.distanceKm)||!Number.isFinite(data.durationMinutes))throw Error('HeiGIT returned an invalid route.');return{km:data.distanceKm,minutes:data.durationMinutes}};if(!forward||!reverse){const [fwd,rev]=await Promise.all([forward?Promise.resolve(forward):getHeiGITRoute(a,b),reverse?Promise.resolve(reverse):getHeiGITRoute(b,a)]);forward=fwd;reverse=rev;routeCache.set(forwardKey,forward);routeCache.set(reverseKey,reverse)}const km=forward.km,returnKm=reverse.km,roundKm=km+returnKm,billGo=km+2,billReturn=returnKm+2,billTotal=billGo+billReturn,min=forward.minutes+reverse.minutes,jamOn=document.getElementById('jam').checked,jamExtra=jamOn?1.50:0;document.getElementById('goKm').textContent=km.toFixed(1)+' km';document.getElementById('returnKm').textContent=returnKm.toFixed(1)+' km';document.getElementById('totalKm').textContent=roundKm.toFixed(1)+' km';document.getElementById('duration').textContent='HeiGIT estimate: approx. '+Math.round(min)+' minutes round trip';document.getElementById('routeCheck').innerHTML='<a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(a.label)+'&destination='+encodeURIComponent(b.label)+'&travelmode=driving">Google Maps par isi route ko verify karein</a>. Google Maps distance automatic read nahi hoti; OSRM estimate alag ho sakta hai.';document.getElementById('billableDistance').textContent='Fare distance: Going '+billGo.toFixed(1)+' km (including 2 km buffer) + Return '+billReturn.toFixed(1)+' km (including 2 km buffer) = '+billTotal.toFixed(1)+' km total.';[17,15,12].forEach(v=>{document.getElementById('r'+v+'t').textContent=money(billTotal*v+(jamOn?billTotal*1.5:0))});trip={a:a.label,b:b.label,oneKm:km.toFixed(1),returnKm:returnKm.toFixed(1),km:roundKm.toFixed(1),billableKm:billTotal.toFixed(1),jam:jamOn,jamExtra:jamOn?billTotal*1.5:0};results.style.display='block';book.disabled=false;status.textContent='Route calculated successfully.'}catch(err){status.textContent=err.message||'Unable to calculate route.'}finally{calc.disabled=false}});book.addEventListener('click',()=>{if(!trip)return;const n=document.getElementById('name').value.trim()||'Not provided';const msg='RS Traveling Booking Enquiry\nName: '+n+'\nPickup: '+trip.a+'\nDrop: '+trip.b+'\nActual distance: '+trip.oneKm+' km going; '+trip.returnKm+' km return; '+trip.km+' km total.\nFare distance with 2 km buffer each way: '+trip.billableKm+' km.\nRoad Jam: '+(trip.jam?'Yes (+₹1.50/km)':'No')+'\nTraffic surcharge: '+money(trip.jamExtra)+'\nPlease confirm final fare and availability.';window.open('https://wa.me/917082382736?text='+encodeURIComponent(msg),'_blank','noopener')})})();
 </script>
 </body></html>
