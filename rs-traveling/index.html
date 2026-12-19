@@ -2,17 +2,17 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RS Travel Pataudi | Cab Booking, Taxi & Fare Calculator</title>
-<meta name="description" content="RS Travel Pataudi offers local cab and taxi booking from Pataudi, Haily Mandi and Gurugram, Haryana. Check route distance, transparent fares and book your ride on WhatsApp.">
-<meta name="keywords" content="RS Travel Pataudi, RS Travels Pataudi, taxi in Pataudi, cab booking Pataudi, car booking Pataudi, Haily Mandi taxi, Haily Mandi cab, Gurugram taxi, Pataudi to Gurugram cab, Pataudi car rental">
-<meta name="author" content="RS Travel Pataudi">
+<title>Mahi Travel Pataudi | Cab Booking, Taxi & Fare Calculator</title>
+<meta name="description" content="Mahi Travel Pataudi offers local cab and taxi booking from Pataudi, Haily Mandi and Gurugram, Haryana. Check route distance, transparent fares and book your ride on WhatsApp.">
+<meta name="keywords" content="Mahi Travel Pataudi, Mahi Travels Pataudi, taxi in Pataudi, cab booking Pataudi, car booking Pataudi, Haily Mandi taxi, Haily Mandi cab, Gurugram taxi, Pataudi to Gurugram cab, Pataudi car rental">
+<meta name="author" content="Mahi Travel Pataudi">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://rsdigitalsupport-ship-it.github.io/rs-traveling/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="RS Travel Pataudi | Cab Booking & Fare Calculator">
-<meta property="og:description" content="Book a cab from Pataudi, Haily Mandi and Gurugram with RS Travel Pataudi. Check distance and fare estimates online.">
+<meta property="og:title" content="Mahi Travel Pataudi | Cab Booking & Fare Calculator">
+<meta property="og:description" content="Book a cab from Pataudi, Haily Mandi and Gurugram with Mahi Travel Pataudi. Check distance and fare estimates online.">
 <meta property="og:url" content="https://rsdigitalsupport-ship-it.github.io/rs-traveling/">
-<meta property="og:site_name" content="RS Travel Pataudi">
+<meta property="og:site_name" content="Mahi Travel Pataudi">
 <meta name="twitter:card" content="summary">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
@@ -37,7 +37,7 @@
 {
   "@context": "https://schema.org",
   "@type": "LocalBusiness",
-  "name": "RS Travel Pataudi",
+  "name": "Mahi Travel Pataudi",
   "description": "Local cab and taxi booking service for Pataudi, Haily Mandi and Gurugram, Haryana.",
   "url": "https://rsdigitalsupport-ship-it.github.io/rs-traveling/",
   "telephone": "+91-7082382736",
@@ -51,7 +51,7 @@
 </script>
 </head>
 <body>
-<header><div class="bar"><div class="brand">RS <span>TRAVEL PATAUDI</span></div><a class="call" href="https://wa.me/917082382736">Call / WhatsApp: 7082382736</a></div></header>
+<header><div class="bar"><div class="brand">MAHI <span>TRAVEL PATAUDI</span></div><a class="call" href="https://wa.me/917082382736">Call / WhatsApp: 7082382736</a></div></header>
 <section class="hero"><h1>Your Journey, Our Priority</h1><p>Comfortable rides, clear fare estimates and easy WhatsApp booking from Haily Mandi, Gurugram.</p><a class="call" href="#calculator">Calculate Your Fare</a></section>
 <main class="wrap" id="calculator"><section class="panel"><h2>KM & Fare Calculator</h2><p class="sub">Enter any city, area, landmark or full address. Select a suggestion or simply type your own location.</p>
 <form id="form" class="grid" autocomplete="off">
@@ -68,7 +68,7 @@
 </div><div id="fareBill" class="distance" style="margin-top:16px;text-align:left"><h3 style="text-align:center;margin:0 0 12px">Your Fare Bill</h3><div id="billLines"></div><p class="note">All displayed fares are rounded to the nearest ₹10. Final amount may change for tolls, parking or waiting.</p></div><p class="note">Fare is an estimate. Tolls, parking, waiting time and route changes may affect the final amount. Route distance uses HeiGIT OpenRouteService based on OpenStreetMap data, not Google Maps. Fare is calculated on actual route distance only. Public services have usage limits.</p></div></section></main>
 <div id="mapModal" role="dialog" aria-modal="true" aria-label="Choose location on map"><div class="map-card"><div class="map-head"><strong id="mapTitle">Choose location</strong><button class="mini-btn" type="button" id="closeMap">Close ✕</button></div><div id="pickMap"></div><div class="map-actions"><span id="mapHint" style="color:var(--muted)">Map par sahi jagah click karein.</span><button class="btn primary" type="button" id="useMapLocation" disabled>Use This Location</button></div></div></div>
 <section class="features"><div class="feature"><b>Transparent Estimates</b>Clear value-based fare estimates.</div><div class="feature"><b>Easy Booking</b>Send your route details directly on WhatsApp.</div><div class="feature"><b>Flexible Locations</b>Search cities, towns, areas and landmarks across India.</div></section>
-<footer>© 2026 RS Travel Pataudi · Pataudi, Gurugram, Haryana · <a href="https://wa.me/917082382736">WhatsApp 7082382736</a></footer>
+<footer>© 2026 Mahi Travel Pataudi · Pataudi, Gurugram, Haryana · <a href="https://wa.me/917082382736">WhatsApp 7082382736</a></footer>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 (()=>{const safeText=(id,value)=>{const el=document.getElementById(id);if(!el){console.error('Missing HTML element:',id);const s=document.getElementById('status');if(s)s.textContent='Page element missing: '+id;return false;}el.textContent=value;return true};window.addEventListener('error',e=>{const s=document.getElementById('status');if(s)s.textContent='JavaScript error: '+(e.message||'Unknown error')+(e.lineno?' (line '+e.lineno+')':'')});const ownerView=new URLSearchParams(location.search).get('owner')==='1';if(ownerView)document.body.classList.add('owner-view');const form=document.getElementById('form'),status=document.getElementById('status'),results=document.getElementById('results'),book=document.getElementById('book'),calc=document.getElementById('calculate');let trip=null,lastResolved=null;const money=n=>'₹'+Math.round(n).toLocaleString('en-IN');const roundFare=n=>Math.round(n/10)*10;const pickupField=document.getElementById('pickup'),dropField=document.getElementById('drop');pickupField.value='';dropField.value='';window.addEventListener('pageshow',()=>{pickupField.value='';dropField.value='';chosen.pickup=null;chosen.drop=null;results.style.display='none';book.disabled=true;trip=null});
