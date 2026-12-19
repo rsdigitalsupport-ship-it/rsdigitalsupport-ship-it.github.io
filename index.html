@@ -1121,6 +1121,34 @@
         }
     }
 
+
+/* RS TRAVELING KM & FARE CALCULATOR */
+#rs-traveling{background:linear-gradient(135deg,#f3f8ff,#fff7f0)}
+.rs-travel-wrap{max-width:1050px;margin:auto;background:#fff;border:1px solid #dce5f0;border-radius:24px;padding:clamp(22px,4vw,48px);box-shadow:0 16px 45px rgba(12,35,70,.09)}
+.rs-travel-intro{text-align:center;margin-bottom:30px}
+.rs-travel-intro h3{font-size:clamp(25px,3vw,36px);color:#075fc4;margin-bottom:10px}
+.rs-travel-intro p{color:#5f7898}
+.rs-travel-form{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.rs-travel-field{display:flex;flex-direction:column;gap:8px}
+.rs-travel-field label{font-weight:800;color:#17223b}
+.rs-travel-field input{width:100%;padding:15px 16px;border:1px solid #ccd8e6;border-radius:11px;font-size:16px;outline-color:#075fc4}
+.rs-travel-field.full{grid-column:1/-1}
+.rs-travel-actions{grid-column:1/-1;display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.rs-travel-btn{border:0;cursor:pointer;padding:15px 25px;border-radius:11px;font-weight:800;font-size:16px}
+.rs-travel-btn.primary{background:#075fc4;color:#fff}
+.rs-travel-btn.secondary{background:#ff7417;color:#fff}
+#rsTravelStatus{grid-column:1/-1;text-align:center;color:#5f7898;font-weight:700;min-height:24px}
+#rsTravelResults{display:none;margin-top:28px}
+.rs-travel-distance{text-align:center;background:#edf5ff;border-radius:16px;padding:20px;margin-bottom:18px}
+.rs-travel-distance strong{display:block;font-size:34px;color:#075fc4}
+.rs-travel-fares{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.rs-travel-fare{border:1px solid #dce5f0;border-radius:15px;padding:18px;text-align:center}
+.rs-travel-fare h4{color:#17223b;margin-bottom:10px}
+.rs-travel-fare p{color:#5f7898;font-size:14px}
+.rs-travel-fare strong{display:block;color:#075fc4;font-size:21px;margin:5px 0}
+.rs-travel-note{font-size:13px;color:#6b7d93;text-align:center;margin-top:16px}
+@media(max-width:700px){.rs-travel-form{grid-template-columns:1fr}.rs-travel-fares{grid-template-columns:1fr}.rs-travel-field.full,#rsTravelStatus,.rs-travel-actions{grid-column:1}}
+
 </style>
 </head>
 
@@ -1158,6 +1186,8 @@
             <a href="#about">About</a>
 
             <a href="#services">Services</a>
+
+            <a href="#rs-traveling">RS Traveling</a>
 
             <a href="#why-us">Why Us</a>
 
@@ -2137,6 +2167,58 @@
 
 </section>
 
+
+<!-- =========================================================
+     RS TRAVELING - ROUTE KM & FARE CALCULATOR
+========================================================= -->
+<section id="rs-traveling">
+  <div class="container">
+    <div class="section-heading">
+      <div class="section-tag">RS TRAVELING</div>
+      <h2>Plan Your Ride. Know Your Fare.</h2>
+      <p>Enter your pickup and destination to estimate driving distance and fare. Booking enquiries can be sent directly on WhatsApp.</p>
+    </div>
+    <div class="rs-travel-wrap">
+      <div class="rs-travel-intro">
+        <h3>KM & Fare Calculator</h3>
+        <p>Comfortable journeys • Transparent estimated pricing</p>
+      </div>
+      <form id="rsTravelForm" class="rs-travel-form">
+        <div class="rs-travel-field">
+          <label for="rsTravelPickup">Pickup Location</label>
+          <input id="rsTravelPickup" value="Haily Mandi, Pataudi, Gurugram, Haryana 122504, India" required>
+        </div>
+        <div class="rs-travel-field">
+          <label for="rsTravelDrop">Drop Location</label>
+          <input id="rsTravelDrop" placeholder="Enter city, area or full address" required>
+        </div>
+        <div class="rs-travel-field full">
+          <label for="rsTravelName">Name (optional)</label>
+          <input id="rsTravelName" placeholder="Your name">
+        </div>
+        <div class="rs-travel-actions">
+          <button class="rs-travel-btn primary" id="rsTravelCalculate" type="submit">Calculate KM & Fare</button>
+          <button class="rs-travel-btn secondary" id="rsTravelBooking" type="button" disabled>Book on WhatsApp</button>
+        </div>
+        <div id="rsTravelStatus" role="status" aria-live="polite"></div>
+      </form>
+      <div id="rsTravelResults">
+        <div class="rs-travel-distance">
+          <span>Estimated one-way driving distance</span>
+          <strong id="rsTravelKm">—</strong>
+          <span id="rsTravelDuration"></span>
+        </div>
+        <div class="rs-travel-fares">
+          <div class="rs-travel-fare"><h4>Standard</h4><p>₹17 / km</p><strong id="rsFare17One">—</strong><p>One way</p><strong id="rsFare17Two">—</strong><p>Two way</p></div>
+          <div class="rs-travel-fare"><h4>Value</h4><p>₹15 / km</p><strong id="rsFare15One">—</strong><p>One way</p><strong id="rsFare15Two">—</strong><p>Two way</p></div>
+          <div class="rs-travel-fare"><h4>Friendly</h4><p>₹12 / km</p><strong id="rsFare12One">—</strong><p>One way</p><strong id="rsFare12Two">—</strong><p>Two way</p></div>
+        </div>
+        <p class="rs-travel-note">Indicative fare estimate only. Final fare may vary with waiting, tolls, parking, route changes and trip requirements. Distance/time are calculated using OpenStreetMap and OSRM public routing services, not Google Maps verified data.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 </main>
 
 
@@ -2264,6 +2346,59 @@
             "_blank"
         );
     });
+})();
+</script>
+
+
+<script>
+(function(){
+  const form=document.getElementById('rsTravelForm');
+  if(!form) return;
+  const status=document.getElementById('rsTravelStatus');
+  const results=document.getElementById('rsTravelResults');
+  const booking=document.getElementById('rsTravelBooking');
+  let lastTrip=null;
+  const money=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+  async function geocode(q){
+    const url='https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=in&q='+encodeURIComponent(q);
+    const res=await fetch(url,{headers:{'Accept-Language':'en'}});
+    if(!res.ok) throw new Error('Location search service is temporarily unavailable.');
+    const data=await res.json();
+    if(!data.length) throw new Error('Location not found: '+q+'. Please enter a more complete address.');
+    return {lat:Number(data[0].lat),lon:Number(data[0].lon),label:data[0].display_name};
+  }
+  form.addEventListener('submit',async function(e){
+    e.preventDefault();
+    const pickup=document.getElementById('rsTravelPickup').value.trim();
+    const drop=document.getElementById('rsTravelDrop').value.trim();
+    if(!pickup||!drop) return;
+    status.textContent='Searching locations and calculating driving route…';
+    results.style.display='none'; booking.disabled=true; lastTrip=null;
+    const calc=document.getElementById('rsTravelCalculate'); calc.disabled=true;
+    try{
+      const a=await geocode(pickup), b=await geocode(drop);
+      const routeUrl='https://router.project-osrm.org/route/v1/driving/'+a.lon+','+a.lat+';'+b.lon+','+b.lat+'?overview=false';
+      const rr=await fetch(routeUrl); if(!rr.ok) throw new Error('Route service is temporarily unavailable.');
+      const rd=await rr.json(); if(rd.code!=='Ok'||!rd.routes||!rd.routes.length) throw new Error('Driving route could not be found for these locations.');
+      const km=rd.routes[0].distance/1000, mins=rd.routes[0].duration/60;
+      document.getElementById('rsTravelKm').textContent=km.toFixed(1)+' km';
+      document.getElementById('rsTravelDuration').textContent='Approx. '+Math.round(mins)+' minutes one way';
+      [17,15,12].forEach(rate=>{
+        document.getElementById('rsFare'+rate+'One').textContent=money(km*rate);
+        document.getElementById('rsFare'+rate+'Two').textContent=money(km*2*rate);
+      });
+      lastTrip={pickup: a.label,drop:b.label,km:km.toFixed(1)};
+      results.style.display='block'; booking.disabled=false;
+      status.textContent='Route calculated successfully.';
+    }catch(err){status.textContent=err.message||'Unable to calculate route. Please try again.';}
+    finally{calc.disabled=false;}
+  });
+  booking.addEventListener('click',function(){
+    if(!lastTrip) return;
+    const name=document.getElementById('rsTravelName').value.trim()||'Not provided';
+    const msg='RS Traveling Booking Enquiry%0A%0AName: '+encodeURIComponent(name)+'%0APickup: '+encodeURIComponent(lastTrip.pickup)+'%0ADrop: '+encodeURIComponent(lastTrip.drop)+'%0ADistance: '+lastTrip.km+' km (one way)%0A%0APlease confirm availability and final fare.';
+    window.open('https://wa.me/917082382736?text='+msg,'_blank','noopener');
+  });
 })();
 </script>
 
