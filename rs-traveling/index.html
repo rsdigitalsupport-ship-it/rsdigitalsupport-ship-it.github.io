@@ -73,11 +73,17 @@ function showLocationSuggestions(which){
    status.textContent='Selected location loading…';
    try{
     const areaText=String(item.area||'');
-    const isPataudi=/pataudi|haily|hailey|hailymandi|jatauli/i.test(item.name+' '+areaText)||item.pin_area==='Pataudi';
+    const isPataudi=/pataudi|haily|hailey|hailymandi|jatauli|brahmanwas|daultabad/i.test(item.name+' '+areaText)||item.pin_area==='Pataudi';
     const isGurugram=/gurgaon|gurugram/i.test(item.name+' '+areaText) || (/sector|iffco|mg road|cyber city|golf course|sohna road|nh-48|manesar|badshahpur|udyog vihar|palam vihar/i.test(item.name+' '+areaText) && !/delhi/i.test(areaText));
-    const regionHint=isPataudi?', Pataudi tehsil, Gurugram, Haryana, India':(isGurugram?', Gurugram, Haryana, India':', India');
+    if(isPataudi){
+      const station={lat:28.3479,lon:76.7522,label:'Pataudi Road Railway Station (PTRD), Haily Mandi, Gurugram, Haryana 122504'};
+      chosen[which]=station;
+      status.textContent='Pataudi location station point par set: '+station.label+'. Ab Calculate KM & Fare dabayein.';
+      return;
+    }
+    const regionHint=isGurugram?', Gurugram, Haryana, India':', India';
     const query=item.name+', '+areaText+regionHint+(item.pincode?' '+item.pincode:'');
-    const bias=isPataudi?'&lat=28.3352&lon=76.7561':(isGurugram?'&lat=28.4595&lon=77.0266':'');
+    const bias=isGurugram?'&lat=28.4595&lon=77.0266':'';
     const res=await fetch('https://photon.komoot.io/api/?q='+encodeURIComponent(query)+'&limit=30&lang=en'+bias);
     if(!res.ok)throw Error('Location service busy. Try again.');
     const data=await res.json();let features=(data.features||[]).filter(f=>Number.isFinite(+f.geometry?.coordinates?.[0])&&Number.isFinite(+f.geometry?.coordinates?.[1])&&(!f.properties?.country||/india/i.test(f.properties.country)));
@@ -109,6 +115,7 @@ const clean=q.trim().replace(/\s+/g,' ');if(chosen[which])return{...chosen[which
 if(!clean)throw Error('Please enter a pickup and drop location.');
 const isPataudi=/\b(pataudi|pataudi road|pataudi town|haily mandi|hailey mandi|hailymandi|jatauli|brahmanwas|daultabad)\b/i.test(clean);
 const isGurugram=/\b(gurgaon|gurugram)\b/i.test(clean);
+if(isPataudi){const station={lat:28.3479,lon:76.7522,label:'Pataudi Road Railway Station (PTRD), Haily Mandi, Gurugram, Haryana 122504'};geoCache.set(cacheKey,station);return{...station};}
 const normalized=isPataudi?clean+', Pataudi tehsil, Gurugram, Haryana, India':(isGurugram?clean+', Gurugram, Haryana, India':clean);
 const queries=isPataudi?[normalized,clean+', Pataudi, Haryana, India']:isGurugram?[normalized,clean+', Haryana, India']:[clean,clean+', India'];
 let lastError=null;
