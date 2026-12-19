@@ -11,10 +11,10 @@
 <body>
 <header><div class="bar"><div class="brand">RS <span>TRAVELING</span></div><a class="call" href="https://wa.me/917082382736">Call / WhatsApp: 7082382736</a></div></header>
 <section class="hero"><h1>Your Journey, Our Priority</h1><p>Comfortable rides, clear fare estimates and easy WhatsApp booking from Haily Mandi, Gurugram.</p><a class="call" href="#calculator">Calculate Your Fare</a></section>
-<main class="wrap" id="calculator"><section class="panel"><h2>KM & Fare Calculator</h2><p class="sub">Enter pickup and destination to estimate road distance and fare.</p>
+<main class="wrap" id="calculator"><section class="panel"><h2>KM & Fare Calculator</h2><p class="sub">Enter any Indian city, area, landmark or full address. Capital/small letters do not matter.</p>
 <form id="form" class="grid">
 <div class="field"><label for="pickup">Pickup Location</label><input id="pickup" value="Haily Mandi, Pataudi, Gurugram, Haryana 122504, India" required></div>
-<div class="field"><label for="drop">Drop Location</label><input id="drop" placeholder="Enter city, area or full address" required></div>
+<div class="field"><label for="drop">Drop Location</label><input id="drop" placeholder="e.g. IFFCO Chowk, Gurugram / Rewari / Delhi / Jaipur / Lucknow" required></div>
 <div class="field full"><label for="name">Your Name (optional)</label><input id="name" placeholder="Enter your name"></div>
 <div class="actions"><button class="btn primary" id="calculate">Calculate KM & Fare</button><button class="btn orange" id="book" type="button" disabled>Book on WhatsApp</button></div><div id="status" role="status"></div>
 </form>
@@ -24,9 +24,42 @@
 <div class="fare"><h3>Value</h3>₹15 / km<strong id="r15o">—</strong>One way<strong id="r15t">—</strong>Two way</div>
 <div class="fare"><h3>Friendly</h3>₹12 / km<strong id="r12o">—</strong>One way<strong id="r12t">—</strong>Two way</div>
 </div><p class="note">Fare is an estimate. Tolls, parking, waiting time and route changes may affect the final amount. Distance/time use OpenStreetMap and OSRM public routing services; this is not a Google Maps-verified quote.</p></div></section></main>
-<section class="features"><div class="feature"><b>Transparent Estimates</b>Compare three per-kilometre fare options.</div><div class="feature"><b>Easy Booking</b>Send your route details directly on WhatsApp.</div><div class="feature"><b>Flexible Routes</b>Enter locations across India supported by the route service.</div></section>
+<section class="features"><div class="feature"><b>Transparent Estimates</b>Compare three per-kilometre fare options.</div><div class="feature"><b>Easy Booking</b>Send your route details directly on WhatsApp.</div><div class="feature"><b>Flexible Locations</b>Search cities, towns, areas and landmarks across India.</div></section>
 <footer>© 2026 RS Traveling · Gurugram, Haryana · <a href="https://wa.me/917082382736">WhatsApp 7082382736</a></footer>
 <script>
-(()=>{const form=document.getElementById('form'),status=document.getElementById('status'),results=document.getElementById('results'),book=document.getElementById('book'),calc=document.getElementById('calculate');let trip=null;const money=n=>'₹'+Math.round(n).toLocaleString('en-IN');async function geo(q){const clean=q.trim();const queries=[clean,clean+', Gurugram, Haryana, India',clean+', India'];let lastError=null;for(const query of [...new Set(queries)]){try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=3&countrycodes=in&q='+encodeURIComponent(query),{headers:{'Accept-Language':'en'}});if(!r.ok){lastError=Error('Location search is temporarily unavailable.');continue}const d=await r.json();if(d.length){const preferred=d.find(x=>/Gurugram|Gurgaon|Haryana/i.test(x.display_name))||d[0];return{lat:+preferred.lat,lon:+preferred.lon,label:preferred.display_name}}}catch(err){lastError=err}}if(lastError)throw lastError;throw Error('Location not found. Try a landmark with city/state, e.g. IFFCO Chowk, Gurugram, Haryana.')}form.addEventListener('submit',async e=>{e.preventDefault();status.textContent='Calculating route…';results.style.display='none';book.disabled=true;trip=null;calc.disabled=true;try{const a=await geo(document.getElementById('pickup').value.trim()),b=await geo(document.getElementById('drop').value.trim());const r=await fetch('https://router.project-osrm.org/route/v1/driving/'+a.lon+','+a.lat+';'+b.lon+','+b.lat+'?overview=false');if(!r.ok)throw Error('Route service unavailable. Please try again.');const d=await r.json();if(d.code!=='Ok'||!d.routes?.length)throw Error('No driving route found for these locations.');const km=d.routes[0].distance/1000,min=d.routes[0].duration/60;document.getElementById('km').textContent=km.toFixed(1)+' km';document.getElementById('duration').textContent='Approx. '+Math.round(min)+' minutes one way';[17,15,12].forEach(v=>{document.getElementById('r'+v+'o').textContent=money(km*v);document.getElementById('r'+v+'t').textContent=money(km*2*v)});trip={a:a.label,b:b.label,km:km.toFixed(1)};results.style.display='block';book.disabled=false;status.textContent='Route calculated successfully.'}catch(err){status.textContent=err.message||'Unable to calculate route.'}finally{calc.disabled=false}});book.addEventListener('click',()=>{if(!trip)return;const n=document.getElementById('name').value.trim()||'Not provided';const msg='RS Traveling Booking Enquiry\nName: '+n+'\nPickup: '+trip.a+'\nDrop: '+trip.b+'\nDistance: '+trip.km+' km one way. Please confirm final fare and availability.';window.open('https://wa.me/917082382736?text='+encodeURIComponent(msg),'_blank','noopener')})})();
+(()=>{const form=document.getElementById('form'),status=document.getElementById('status'),results=document.getElementById('results'),book=document.getElementById('book'),calc=document.getElementById('calculate');let trip=null;const money=n=>'₹'+Math.round(n).toLocaleString('en-IN');async function geo(q){
+const clean=q.trim().replace(/\\s+/g,' ');
+if(!clean)throw Error('Please enter a pickup and drop location.');
+const queries=[clean,clean+', India'];
+let lastError=null;
+for(const query of queries){
+try{
+const url='https://photon.komoot.io/api/?q='+encodeURIComponent(query)+'&limit=10&lang=en';
+const r=await fetch(url,{headers:{'Accept':'application/json'}});
+if(!r.ok){lastError=Error('Location search service is busy. Please try again.');continue}
+const data=await r.json();
+const features=(data.features||[]).filter(f=>Number.isFinite(+f.geometry?.coordinates?.[0])&&Number.isFinite(+f.geometry?.coordinates?.[1]));
+const india=features.filter(f=>!f.properties?.country||/india/i.test(f.properties.country));
+const candidates=india.length?india:features;
+if(candidates.length){
+const terms=clean.toLocaleLowerCase('en-IN').split(/[\\s,]+/).filter(Boolean);
+const score=f=>{
+const p=f.properties||{};
+const label=[p.name,p.street,p.district,p.city,p.county,p.state,p.country].filter(Boolean).join(' ').toLocaleLowerCase('en-IN');
+let n=terms.reduce((s,t)=>s+(label.includes(t)?2:0),0);
+if((p.name||'').toLocaleLowerCase('en-IN')===clean.toLocaleLowerCase('en-IN'))n+=10;
+if(/india/i.test(p.country||''))n+=3;
+return n;
+};
+candidates.sort((a,b)=>score(b)-score(a));
+const f=candidates[0],p=f.properties||{},coords=f.geometry.coordinates;
+const label=[p.name,p.street,p.district,p.city,p.state,p.country].filter((v,i,a)=>v&&a.indexOf(v)===i).join(', ')||clean;
+return{lat:+coords[1],lon:+coords[0],label};
+}
+}catch(err){lastError=err}
+}
+if(lastError)throw lastError;
+throw Error('Location nahi mili. Landmark ke saath city/state likhein, jaise: IFFCO Chowk, Gurugram, Haryana ya Rewari, Haryana.');
+}form.addEventListener('submit',async e=>{e.preventDefault();status.textContent='Calculating route…';results.style.display='none';book.disabled=true;trip=null;calc.disabled=true;try{const a=await geo(document.getElementById('pickup').value.trim()),b=await geo(document.getElementById('drop').value.trim());const r=await fetch('https://router.project-osrm.org/route/v1/driving/'+a.lon+','+a.lat+';'+b.lon+','+b.lat+'?overview=false');if(!r.ok)throw Error('Route service unavailable. Please try again.');const d=await r.json();if(d.code!=='Ok'||!d.routes?.length)throw Error('No driving route found for these locations.');const km=d.routes[0].distance/1000,min=d.routes[0].duration/60;document.getElementById('km').textContent=km.toFixed(1)+' km';document.getElementById('duration').textContent='Approx. '+Math.round(min)+' minutes one way';[17,15,12].forEach(v=>{document.getElementById('r'+v+'o').textContent=money(km*v);document.getElementById('r'+v+'t').textContent=money(km*2*v)});trip={a:a.label,b:b.label,km:km.toFixed(1)};results.style.display='block';book.disabled=false;status.textContent='Route calculated successfully.'}catch(err){status.textContent=err.message||'Unable to calculate route.'}finally{calc.disabled=false}});book.addEventListener('click',()=>{if(!trip)return;const n=document.getElementById('name').value.trim()||'Not provided';const msg='RS Traveling Booking Enquiry\nName: '+n+'\nPickup: '+trip.a+'\nDrop: '+trip.b+'\nDistance: '+trip.km+' km one way. Please confirm final fare and availability.';window.open('https://wa.me/917082382736?text='+encodeURIComponent(msg),'_blank','noopener')})})();
 </script>
 </body></html>
