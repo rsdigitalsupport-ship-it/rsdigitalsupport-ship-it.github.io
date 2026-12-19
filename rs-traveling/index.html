@@ -102,32 +102,35 @@ function showLocationSuggestions(which){
  document.addEventListener('click',e=>{if(!e.target.closest('#'+which+'Suggestions')&&e.target!==input)box.style.display='none'});
 });
 async function geo(q,which){
-const clean=q.trim().replace(/\s+/g,' ');if(chosen[which])return{...chosen[which]};const cacheKey=clean.toLocaleLowerCase('en-IN');if(geoCache.has(cacheKey))return{...geoCache.get(cacheKey)};
+const clean=q.trim().replace(/\\s+/g,' ');if(chosen[which])return{...chosen[which]};const cacheKey=clean.toLocaleLowerCase('en-IN');if(geoCache.has(cacheKey))return{...geoCache.get(cacheKey)};
 if(!clean)throw Error('Please enter a pickup and drop location.');
-const queries=[clean,clean+', India'];
+const isGurugram=/\\b(gurgaon|gurugram)\\b/i.test(clean);
+const normalized=isGurugram?'Gurugram, Haryana, India':clean;
+const queries=isGurugram?[normalized]:[clean,clean+', India'];
 let lastError=null;
 for(const query of queries){
 try{
-const url='https://photon.komoot.io/api/?q='+encodeURIComponent(query)+'&limit=10&lang=en';
+const bias=isGurugram?'&lat=28.4595&lon=77.0266':'';
+const url='https://photon.komoot.io/api/?q='+encodeURIComponent(query)+'&limit=20&lang=en'+bias;
 const r=await fetch(url,{headers:{'Accept':'application/json'}});
 if(!r.ok){lastError=Error('Location search service is busy. Please try again.');continue}
 const data=await r.json();
-const features=(data.features||[]).filter(f=>Number.isFinite(+f.geometry?.coordinates?.[0])&&Number.isFinite(+f.geometry?.coordinates?.[1]));
-const india=features.filter(f=>!f.properties?.country||/india/i.test(f.properties.country));
-const candidates=india.length?india:features;
+const candidates=(data.features||[]).filter(f=>Number.isFinite(+f.geometry?.coordinates?.[0])&&Number.isFinite(+f.geometry?.coordinates?.[1])&&(!f.properties?.country||/india/i.test(f.properties.country)));
 if(candidates.length){
-const terms=clean.toLocaleLowerCase('en-IN').split(/[\s,]+/).filter(Boolean);
+const terms=normalized.toLocaleLowerCase('en-IN').split(/[\\s,]+/).filter(Boolean);
 const score=f=>{
 const p=f.properties||{};
 const label=[p.name,p.street,p.district,p.city,p.county,p.state,p.country].filter(Boolean).join(' ').toLocaleLowerCase('en-IN');
 let n=terms.reduce((s,t)=>s+(label.includes(t)?2:0),0);
-if((p.name||'').toLocaleLowerCase('en-IN')===clean.toLocaleLowerCase('en-IN'))n+=10;
+if((p.name||'').toLocaleLowerCase('en-IN')===normalized.toLocaleLowerCase('en-IN'))n+=10;
 if(/india/i.test(p.country||''))n+=3;
+if(isGurugram){if(/gurgaon|gurugram/i.test(label))n+=25;if(/haryana/i.test(label))n+=10;if(/delhi/i.test(label))n-=25;const cc=f.geometry.coordinates,dx=+cc[0]-77.0266,dy=+cc[1]-28.4595,km=Math.sqrt(dx*dx+dy*dy)*90;n+=Math.max(0,15-km/2);}
 return n;
 };
 candidates.sort((a,b)=>score(b)-score(a));
 const f=candidates[0],p=f.properties||{},coords=f.geometry.coordinates;
-const label=[p.name,p.street,p.district,p.city,p.state,p.country].filter((v,i,a)=>v&&a.indexOf(v)===i).join(', ')||clean;
+if(isGurugram&&!/gurgaon|gurugram|haryana/i.test([p.name,p.city,p.district,p.county,p.state].filter(Boolean).join(' ')))throw Error('Gurugram, Haryana ka exact result nahi mila. Kripya sector/landmark ke saath Haryana likhein ya Pick on Map use karein.');
+const label=[p.name,p.street,p.district,p.city,p.state,p.country].filter((v,i,a)=>v&&a.indexOf(v)===i).join(', ')||normalized;
 const result={lat:+coords[1],lon:+coords[0],label};geoCache.set(cacheKey,result);return{...result};
 }
 }catch(err){lastError=err}
