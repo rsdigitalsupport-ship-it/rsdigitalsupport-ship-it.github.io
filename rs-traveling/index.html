@@ -73,14 +73,15 @@ function showLocationSuggestions(which){
    status.textContent='Selected location loading…';
    try{
     const areaText=String(item.area||'');
-    const isPataudi=/pataudi/i.test(item.name+' '+areaText);
-    const isGurugram=/gurgaon|gurugram/i.test(item.name+' '+areaText) || (/sector|iffco|mg road|cyber city|golf course|sohna road|nh-48|manesar|badshahpur|udyog vihar|palam vihar|haily mandi/i.test(item.name+' '+areaText) && !/delhi/i.test(areaText));
-    const regionHint=isPataudi?', Pataudi, Gurugram, Haryana, India':(isGurugram?', Gurugram, Haryana, India':', India');
-    const query=item.name+', '+areaText+regionHint;
-    const bias=isPataudi?'&lat=28.32547&lon=76.77858':(isGurugram?'&lat=28.4595&lon=77.0266':'');
-    const res=await fetch('https://photon.komoot.io/api/?q='+encodeURIComponent(query)+'&limit=20&lang=en'+bias);
+    const isPataudi=/pataudi|haily|hailey|hailymandi|jatauli/i.test(item.name+' '+areaText)||item.pin_area==='Pataudi';
+    const isGurugram=/gurgaon|gurugram/i.test(item.name+' '+areaText) || (/sector|iffco|mg road|cyber city|golf course|sohna road|nh-48|manesar|badshahpur|udyog vihar|palam vihar/i.test(item.name+' '+areaText) && !/delhi/i.test(areaText));
+    const regionHint=isPataudi?', Pataudi tehsil, Gurugram, Haryana, India':(isGurugram?', Gurugram, Haryana, India':', India');
+    const query=item.name+', '+areaText+regionHint+(item.pincode?' '+item.pincode:'');
+    const bias=isPataudi?'&lat=28.3352&lon=76.7561':(isGurugram?'&lat=28.4595&lon=77.0266':'');
+    const res=await fetch('https://photon.komoot.io/api/?q='+encodeURIComponent(query)+'&limit=30&lang=en'+bias);
     if(!res.ok)throw Error('Location service busy. Try again.');
-    const data=await res.json(),features=(data.features||[]).filter(f=>Number.isFinite(+f.geometry?.coordinates?.[0])&&Number.isFinite(+f.geometry?.coordinates?.[1])&&(!f.properties?.country||/india/i.test(f.properties.country)));
+    const data=await res.json();let features=(data.features||[]).filter(f=>Number.isFinite(+f.geometry?.coordinates?.[0])&&Number.isFinite(+f.geometry?.coordinates?.[1])&&(!f.properties?.country||/india/i.test(f.properties.country)));
+    if(isPataudi)features=features.filter(f=>{const c=f.geometry.coordinates;return +c[0]>76.45&&+c[0]<77.05&&+c[1]>28.05&&+c[1]<28.65;});
     if(!features.length)throw Error('Map coordinates not found for this location. Use Pick on Map.');
     const norm=s=>String(s||'').toLocaleLowerCase('en-IN');
     const score=x=>{const z=x.properties||{},label=[z.name,z.street,z.suburb,z.city,z.district,z.county,z.state,z.country].filter(Boolean).join(' ').toLocaleLowerCase('en-IN');let n=0;if(norm(z.name)===norm(item.name))n+=30;else if(label.includes(norm(item.name)))n+=12;const areaTerms=areaText.toLowerCase().split(/[\\s/,-]+/).filter(t=>t.length>2);for(const t of areaTerms)if(label.includes(t))n+=3;if(/india/i.test(z.country||''))n+=4;if(isPataudi){if(/pataudi/i.test(label))n+=35;if(/gurgaon|gurugram/i.test(label))n+=12;if(/haryana/i.test(label))n+=12;if(/hyderabad|telangana/i.test(label))n-=100;const cc=x.geometry.coordinates,dx=+cc[0]-76.77858,dy=+cc[1]-28.32547,km=Math.sqrt(dx*dx+dy*dy)*90;n+=Math.max(0,35-km);}else if(isGurugram){if(/gurgaon|gurugram/i.test(label))n+=18;if(/haryana/i.test(label))n+=8;if(/delhi/i.test(label))n-=20;const cc=x.geometry.coordinates,dx=+cc[0]-77.0266,dy=+cc[1]-28.4595,km=Math.sqrt(dx*dx+dy*dy)*90;n+=Math.max(0,12-km/3);}return n};
