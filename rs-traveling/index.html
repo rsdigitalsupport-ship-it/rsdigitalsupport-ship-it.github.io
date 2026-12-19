@@ -28,7 +28,7 @@
 <footer>© 2026 RS Traveling · Gurugram, Haryana · <a href="https://wa.me/917082382736">WhatsApp 7082382736</a></footer>
 <script>
 (()=>{const form=document.getElementById('form'),status=document.getElementById('status'),results=document.getElementById('results'),book=document.getElementById('book'),calc=document.getElementById('calculate');let trip=null;const money=n=>'₹'+Math.round(n).toLocaleString('en-IN');async function geo(q){
-const clean=q.trim().replace(/\\s+/g,' ');
+const clean=q.trim().replace(/\s+/g,' ');
 if(!clean)throw Error('Please enter a pickup and drop location.');
 const queries=[clean,clean+', India'];
 let lastError=null;
@@ -42,7 +42,7 @@ const features=(data.features||[]).filter(f=>Number.isFinite(+f.geometry?.coordi
 const india=features.filter(f=>!f.properties?.country||/india/i.test(f.properties.country));
 const candidates=india.length?india:features;
 if(candidates.length){
-const terms=clean.toLocaleLowerCase('en-IN').split(/[\\s,]+/).filter(Boolean);
+const terms=clean.toLocaleLowerCase('en-IN').split(/[\s,]+/).filter(Boolean);
 const score=f=>{
 const p=f.properties||{};
 const label=[p.name,p.street,p.district,p.city,p.county,p.state,p.country].filter(Boolean).join(' ').toLocaleLowerCase('en-IN');
