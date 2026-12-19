@@ -72,7 +72,7 @@ function showLocationSuggestions(which){
    box.style.display='none';results.style.display='none';book.disabled=true;trip=null;chosen[which]=null;
    status.textContent='Selected location loading…';
    try{
-    const alias=(item.aliases||[]).find(a=>a.toLocaleLowerCase('en-IN').replace(/\s+/g,'')===input.value.trim().toLocaleLowerCase('en-IN').replace(/\s+/g,''));const query=(alias||item.name)+', '+item.area+', India';
+    const query=item.name+', '+item.area+', India';
     const res=await fetch('https://photon.komoot.io/api/?q='+encodeURIComponent(query)+'&limit=10&lang=en');
     if(!res.ok)throw Error('Location service busy. Try again.');
     const data=await res.json(),features=(data.features||[]).filter(f=>Number.isFinite(+f.geometry?.coordinates?.[0])&&Number.isFinite(+f.geometry?.coordinates?.[1]));
