@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://rsdigitalsupport-ship-it.github.io/rs-traveling/sitemap.xml
+Sitemap: https://rsdigitalsupport-ship-it.github.io/sitemap.xml
