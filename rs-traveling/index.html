@@ -57,22 +57,22 @@ fetch('./locations.json').then(r=>{if(!r.ok)throw Error('Location list unavailab
 function subsequenceMatch(query,name){let i=0;for(const ch of name){if(ch===query[i])i++;if(i===query.length)return true}return false}
 function showLocationSuggestions(which){
  const input=document.getElementById(which),box=document.getElementById(which+'Suggestions');
- const q=input.value.trim().toLocaleLowerCase('en-IN').replace(/\\s+/g,'');
+ const q=input.value.trim().toLocaleLowerCase('en-IN').replace(/\s+/g,'');
  if(!q){box.style.display='none';box.innerHTML='';return}
- const matches=locationCatalog.map(item=>{const n=item.name.toLocaleLowerCase('en-IN').replace(/\\s+/g,'');const rank=n.startsWith(q)?0:n.includes(q)?1:subsequenceMatch(q,n)?2:99;return {...item,rank}}).filter(x=>x.rank<99).sort((a,b)=>a.rank-b.rank||a.name.localeCompare(b.name)).slice(0,10);
+ const matches=locationCatalog.map(item=>{const candidates=[item.name,...(item.aliases||[])].map(v=>String(v).toLocaleLowerCase('en-IN').replace(/\s+/g,''));const rank=Math.min(...candidates.map(n=>n.startsWith(q)?0:n.includes(q)?1:subsequenceMatch(q,n)?2:99));return {...item,rank}}).filter(x=>x.rank<99).sort((a,b)=>a.rank-b.rank||a.name.localeCompare(b.name)).slice(0,10);
  box.innerHTML='';
  if(!matches.length){box.style.display='none';return}
  matches.forEach(item=>{
   const row=document.createElement('div');row.className='suggestion';row.tabIndex=0;row.setAttribute('role','option');
   const title=document.createElement('strong');title.textContent=item.name;
-  const area=document.createElement('small');area.textContent=item.area;
+  const area=document.createElement('small');area.textContent=item.category+' · '+item.area+(item.status&&/proposed/i.test(item.status)?' · Proposed':'');
   row.append(title,area);
   const choose=async()=>{
    input.value=item.name+', '+item.area;
    box.style.display='none';results.style.display='none';book.disabled=true;trip=null;chosen[which]=null;
    status.textContent='Selected location loading…';
    try{
-    const query=item.name+', '+item.area+', India';
+    const alias=(item.aliases||[]).find(a=>a.toLocaleLowerCase('en-IN').replace(/\s+/g,'')===input.value.trim().toLocaleLowerCase('en-IN').replace(/\s+/g,''));const query=(alias||item.name)+', '+item.area+', India';
     const res=await fetch('https://photon.komoot.io/api/?q='+encodeURIComponent(query)+'&limit=10&lang=en');
     if(!res.ok)throw Error('Location service busy. Try again.');
     const data=await res.json(),features=(data.features||[]).filter(f=>Number.isFinite(+f.geometry?.coordinates?.[0])&&Number.isFinite(+f.geometry?.coordinates?.[1]));
